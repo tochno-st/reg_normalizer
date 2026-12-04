@@ -526,8 +526,8 @@ dict:
     name_datawrapper_short: АРХ
     name_tableau: Arkhangel'sk
     alternative_names: []
-    okato: '11200000'
-    oktmo: '11700000'
+    okato: '11000000'
+    oktmo: '11000000'
     fns_code: '29'
     iso_code: RU-ARK
     level: регион
@@ -570,8 +570,8 @@ dict:
     name_datawrapper_short: АРХ
     name_tableau: None
     alternative_names: []
-    okato: '11000000'
-    oktmo: '11000000'
+    okato: '11700000'
+    oktmo: '11700000'
     fns_code: None
     iso_code: RU-ARK
     level: регион
@@ -951,6 +951,31 @@ dict:
     oktmo: '67000000'
     fns_code: '92'
     iso_code: UA-40
+    level: регион
+    parent_id: 4
+    parent_name: Южный федеральный округ
+    status: active
+  sirius:
+    id: 20
+    name_rus: Сириус
+    name_eng: Sirius
+    name_constitution: None
+    name_fns: федеральная территория Сириус
+    name_fias: Федеральная территория Сириус
+    name_rst_data: Федеральная территория «Сириус»
+    name_emiss: Федеральная территория «Сириус»
+    name_datawrapper: Сириус
+    name_datawrapper_square: Сириус
+    name_datawrapper_short: СИР
+    name_tableau: None
+    alternative_names:
+    - федеральная территория Сириус
+    - Федеральная территория «Сириус»
+    - ФТ Сириус
+    okato: '02000000'
+    oktmo: '02000000'
+    fns_code: None
+    iso_code: None
     level: регион
     parent_id: 4
     parent_name: Южный федеральный округ
@@ -1567,8 +1592,8 @@ dict:
     name_datawrapper_short: ТЮМ
     name_tableau: Tyumen
     alternative_names: []
-    okato: '71200000'
-    oktmo: '71600000'
+    okato: '71000000'
+    oktmo: '71000000'
     fns_code: '72'
     iso_code: RU-TYU
     level: регион
@@ -1638,8 +1663,8 @@ dict:
     name_datawrapper_short: ТЮМ
     name_tableau: None
     alternative_names: []
-    okato: '71000000'
-    oktmo: '71000000'
+    okato: '71700000'
+    oktmo: '71700000'
     fns_code: None
     iso_code: RU-TYU
     level: регион
