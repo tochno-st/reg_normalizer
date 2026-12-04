@@ -9,6 +9,7 @@ from .constants import (
     LATIN_TO_CYRILLIC, DEFAULT_ABBREVIATIONS, EXTRA_DATA,
     COMPOUND_SEPARATORS, COMPOUND_REGION_RULES, PARENT_REGION_RULES,
     FOOTNOTE_PATTERN, UNITS_PATTERN, REPUBLIC_PATTERNS,
+    REGION_TYPE_PATTERNS, AO_PATTERN, REGION_TYPE_WORDS, REPUBLIC_ADJ_PATTERN,
 )
 from . import indicators as indicators_module
 
@@ -94,6 +95,11 @@ class RegionMatcher:
         """
         processed = self.preprocess_name(input_name)
 
+        # Expand region-type abbreviations and move a leading type word to the end
+        # ("обл Курская" → "курская область"), unless the raw form is a known abbreviation.
+        if processed not in self.abbreviations:
+            processed = self.normalize_region_type(processed)
+
         # Check for abbreviation match
         if processed in self.abbreviations:
             full_name = self.abbreviations[processed]
@@ -149,6 +155,51 @@ class RegionMatcher:
                 parts = name.partition(word)
                 name = (parts[0] + parts[2]).strip()
 
+        return name
+
+    @staticmethod
+    def normalize_region_type(name: str) -> str:
+        """Expand region-type abbreviations and put the type word after the name.
+
+        Expects a preprocessed (lowercase) name. Handles "обл", "кр", "АО",
+        "авт. округ" and moves a leading "область"/"край"/"автономный округ"/
+        "автономная область" to the end, before any parenthesized qualifier.
+
+        Example:
+            >>> RegionMatcher.normalize_region_type("обл курская")
+            'курская область'
+            >>> RegionMatcher.normalize_region_type("ао еврейская")
+            'еврейская автономная область'
+        """
+        if not name:
+            return name
+
+        for pattern, replacement in REGION_TYPE_PATTERNS:
+            name = re.sub(pattern, replacement, name)
+
+        def _expand_ao(match):
+            before = match.string[:match.start()].split()
+            after = match.string[match.end():].split()
+            neighbour = before[-1] if before else (after[0] if after else '')
+            if neighbour.endswith('ая'):
+                return 'автономная область'
+            return 'автономный округ'
+
+        name = re.sub(AO_PATTERN, _expand_ao, name)
+        name = re.sub(r'\s+', ' ', name).strip()
+
+        for type_word in REGION_TYPE_WORDS:
+            prefix = type_word + ' '
+            if name.startswith(prefix):
+                rest = name[len(prefix):].strip()
+                if '(' in rest:
+                    idx = rest.index('(')
+                    name = f"{rest[:idx].strip()} {type_word} {rest[idx:]}"
+                else:
+                    name = f"{rest} {type_word}"
+                break
+
+        name = re.sub(REPUBLIC_ADJ_PATTERN, r'\1 республика', name)
         return name
 
     @staticmethod

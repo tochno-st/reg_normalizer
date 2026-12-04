@@ -9,8 +9,28 @@ permissions:
   contents: write
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag must match package version
+        run: |
+          TAG="${GITHUB_REF#refs/tags/v}"
+          PYPROJECT=$(grep -m1 '^version = ' pyproject.toml | cut -d'"' -f2)
+          INIT=$(grep -m1 '^__version__ = ' reg_normalizer/__init__.py | cut -d'"' -f2)
+          echo "tag=$TAG pyproject=$PYPROJECT __init__=$INIT"
+          if [ "$TAG" != "$PYPROJECT" ] || [ "$TAG" != "$INIT" ]; then
+            echo "::error::Tag v$TAG does not match pyproject.toml ($PYPROJECT) / __init__.py ($INIT)"
+            exit 1
+          fi
+
   create-release:
     runs-on: ubuntu-latest
+    needs: [tests, check-version]
 
     steps:
       - name: Checkout code
